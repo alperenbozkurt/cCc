@@ -1,10 +1,12 @@
 import * as THREE from 'three';
-import {sahneKur} from './sahne.js';
-import {kurtYukle,Iskelet,kurtGovde} from './kurt.js';
+import {sahneKur} from './sahne.js?v=3';
+import {kurtYukle,Iskelet,kurtGovde} from './kurt.js?v=3';
 import {ornekle,dansT,VURUS,FAZ} from './dans.js';
 import {harita,ZORLUK} from './nota.js';
 import {Yol,RENK} from './yol.js';
 import {Muzik} from './muzik.js';
+// telefon: kürkün ve dokunun küçük sürümü iner, gerisi hiç indirilmez
+const MOBIL=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<900;
 const $=q=>document.querySelector(q),hal=h=>{document.body.dataset.hal=h},SON=76.2,KIRK=40;
 const oku=(k,v)=>{try{return JSON.parse(localStorage.getItem('kurtdansi.'+k))??v}catch{return v}},yaz=(k,v)=>{try{localStorage.setItem('kurtdansi.'+k,JSON.stringify(v))}catch{}};
 const ayar=oku('ayar',{ses:80,gec:0,kalite:'oto'}); let rekor=oku('rekor',{});
@@ -12,12 +14,12 @@ const pay=n=>$('#yukleme u').style.transform=`scaleX(${n})`;
 
 let S,v,ana,anaG,yol,suru=[],isk=[],muzik,muzikHazir=false;
 async function kur(){
-  S=await sahneKur($('#sahne'));pay(.35); v=await kurtYukle(()=>pay(.6));
-  ana=new Iskelet(v);anaG=kurtGovde(v,ana);S.s.add(anaG);pay(.8);
+  S=await sahneKur($('#sahne'));pay(.35); v=await kurtYukle(()=>pay(.6),MOBIL);
+  ana=new Iskelet(v);anaG=kurtGovde(v,ana,MOBIL?{kalin:1.55}:{});S.s.add(anaG);pay(.8);
   isk=[0,1,2,3].map(()=>new Iskelet(v));
   // kırk kurt: yay biçiminde dört sıra
   [[7,-2.0,1.3,8000,2.7],[9,-3.35,1.28,5000,3.3],[11,-4.75,1.27,3200,4],[13,-6.2,1.26,2200,4.6]].forEach(([n,z,ar,tel,kal],s)=>{for(let i=0;i<n;i++){const u=i-(n-1)/2;
-    const g=kurtGovde(v,isk[(i*3+s)%4],{tel,kalin:kal,golge:s<1});g.visible=false;g.scale.setScalar(.9+((i*37+s*17)%10)/70);suru.push({g,x:u*ar,z:z+u*u*.045,a:0,h:0,sira:s*20+Math.abs(u)*2+(u<0?.5:0)});S.s.add(g)}});
+    const g=kurtGovde(v,isk[(i*3+s)%4],{tel:MOBIL?tel*.4|0:tel,kalin:MOBIL?kal*1.4:kal,golge:s<1});g.visible=false;g.scale.setScalar(.9+((i*37+s*17)%10)/70);suru.push({g,x:u*ar,z:z+u*u*.045,a:0,h:0,sira:s*20+Math.abs(u)*2+(u<0?.5:0)});S.s.add(g)}});
   suru.sort((a,b)=>a.sira-b.sira);
   yol=new Yol(S.kam,S.U);yol.g.visible=false;kaliteUygula();
   // gölgelendiricileri önceden derle: sürü katılırken takılma olmasın
@@ -99,7 +101,7 @@ function kos(dt,ham){
 }
 let sonZ=0; const birakUz=n=>{n.bitti=1;o.puan+=200*carpan();o.ulu=Math.min(1,o.ulu+.08);yol.parla(n.y,1);goster()};
 const kurkSay=n=>anaG.userData.kurk.geometry.setDrawRange(0,n*15);
-function kaliteUygula(){const h=ayar.kalite==='hafif';S.oranAyar(h?.8:Math.min(devicePixelRatio,ayar.kalite==='yuksek'?2:1.5));kurkSay(h?26000:65000);S.blm.enabled=!h;S.on.castShadow=true}
+function kaliteUygula(){const h=ayar.kalite==='hafif'||(MOBIL&&ayar.kalite==='oto');S.oranAyar(h?(MOBIL?1.1:.8):Math.min(devicePixelRatio,ayar.kalite==='yuksek'?2:1.5));kurkSay(h?26000:65000);S.blm.enabled=!h;S.on.castShadow=true}
 
 // --- gizli oynatıcı: şarkı 3 sn ilerlemezse videoyu göster
 let durgun=0,sonYt=-1;

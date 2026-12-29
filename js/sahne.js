@@ -18,7 +18,7 @@ export async function sahneKur(kap){
   const kam=new THREE.PerspectiveCamera(42,1,.1,220);s.add(kam);
   const U={z:{value:0},guc:{value:0},vur:{value:0}};
   const tl=new THREE.TextureLoader();
-  const [dif,nor,kok,kaya]=await Promise.all([tl.loadAsync('varlik/kar_diff.jpg'),tl.loadAsync('varlik/kar_nor_gl.jpg'),tl.loadAsync('varlik/koknar.png'),new GLTFLoader().loadAsync('varlik/kaya.glb')]);
+  const [dif,nor,kok,kaya]=await Promise.all([tl.loadAsync('varlik/kar_diff.webp'),tl.loadAsync('varlik/kar_nor.webp'),tl.loadAsync('varlik/koknar.webp'),new GLTFLoader().loadAsync('varlik/kaya2.glb')]);
   dif.colorSpace=kok.colorSpace=THREE.SRGBColorSpace;for(const t of[dif,nor]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(26,26);t.anisotropy=8}
   // gökyüzü, hilal ve yıldız
   const gok=new THREE.Mesh(new THREE.SphereGeometry(180,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:U,

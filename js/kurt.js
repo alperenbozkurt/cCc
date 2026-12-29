@@ -10,22 +10,28 @@ function cerceve(yon,yan){const y=yon.clone().normalize(),z=yan.clone().addScale
   if(z.lengthSq()<1e-8)z.copy(Math.abs(y.x)<.9?X:Z).addScaledVector(y,-(Math.abs(y.x)<.9?y.x:y.z)); z.normalize();
   return Q().setFromRotationMatrix(_m.makeBasis(V().crossVectors(y,z),y,z));}
 
-export async function kurtYukle(ilerle=()=>{}){
-  const [g,b,j,renk]=await Promise.all([
+export async function kurtYukle(ilerle=()=>{},hafif=false){
+  const al2=y=>fetch(y).then(r=>{if(!r.ok)throw Error(y+' yüklenemedi');return r.arrayBuffer()});
+  const [g,paket,j,renk]=await Promise.all([
     new GLTFLoader().loadAsync('varlik/kurt.glb'),
-    fetch('varlik/kurk.bin').then(r=>{if(!r.ok)throw Error('kurk.bin');return r.arrayBuffer()}),
+    Promise.all((hafif?['a']:['a','b']).map(k=>al2(`varlik/kurk_${k}.bin`))),
     fetch('varlik/kurk.json').then(r=>r.json()),
-    new THREE.TextureLoader().loadAsync('varlik/kurt_renk.jpg')]);
+    new THREE.TextureLoader().loadAsync(hafif?'varlik/kurt_renk_k.webp':'varlik/kurt_renk.webp')]);
   renk.colorSpace=THREE.SRGBColorSpace; renk.flipY=false; renk.anisotropy=8;
   g.scene.updateMatrixWorld(true); ilerle();
   let deri; g.scene.traverse(o=>{if(o.isSkinnedMesh)deri=o});
-  const n=j.adet; let o=0; const al=(T,k)=>{const a=new T(b,o,n*k);o+=a.byteLength;return a};
-  const p=al(Uint16Array,4),nr=al(Int8Array,4),c=al(Uint8Array,4),t=al(Uint8Array,4),ji=al(Uint8Array,4),w=al(Uint8Array,4);
+  // paketli kürk: tel başına 57 bayt, sütun sütun; burada 7 noktalı açık diziye çevrilir
+  const TEL=paket.reduce((x,k)=>x+k.byteLength/57,0),n=TEL*7;
+  const p=new Uint16Array(n*4),nr=new Int8Array(n*4),c=new Uint8Array(n*4),t=new Uint8Array(n*4),ji=new Uint8Array(n*4),w=new Uint8Array(n*4),UC=[0,0,97,97,189,189,255];
+  let s0=0; for(const k of paket){ const u=new Uint8Array(k),T=k.byteLength/57,sut=i=>u.subarray(i*T,i*T+T),kon=[...Array(42)].map((_,i)=>sut(i)),ek=[...Array(15)].map((_,i)=>sut(42+i));
+    for(let q=0;q<T;q++){const v=[0,0,0]; for(let e=0;e<7;e++){const i=((s0+q)*7+e)*4;
+      for(let d=0;d<3;d++){const y=e*3+d;v[d]=(v[d]+kon[y][q]+kon[21+y][q]*256)&65535;p[i+d]=v[d];nr[i+d]=ek[d][q];c[i+d]=ek[3+d][q]}
+      c[i+3]=UC[e];t[i]=ek[6][q];for(let d=0;d<4;d++){ji[i+d]=ek[7+d][q];w[i+d]=ek[11+d][q]}}} s0+=T; }
   const ad=deri.skeleton.bones.map(x=>x.name), es=j.kemik.map(k=>Math.max(0,ad.indexOf(k)));
   const jr=new Uint8Array(ji.length); for(let i=0;i<ji.length;i++)jr[i]=es[ji[i]];
   const mn=j.min,ol=j.max.map((x,i)=>x-j.min[i]);
   const tri=[0,1,3,0,3,2,2,3,5,2,5,4,4,5,6];
-  const kurkGeo=(tel,kalin)=>{ const m=tel*7,g=new THREE.BufferGeometry(),pp=p.slice(0,m*4);
+  const kurkGeo=(tel,kalin)=>{ tel=Math.min(tel,TEL); const m=tel*7,g=new THREE.BufferGeometry(),pp=p.slice(0,m*4);
     if(kalin!==1)for(let s=0;s<tel;s++)for(let e=0;e<3;e++)for(let d=0;d<3;d++){const a=(s*7+e*2)*4+d,b2=a+4,or=(p[a]+p[b2])/2,f=(p[b2]-p[a])/2*kalin;pp[a]=Math.max(0,Math.min(65535,or-f));pp[b2]=Math.max(0,Math.min(65535,or+f))}
     const ek=(ad,a,no)=>g.setAttribute(ad,new THREE.BufferAttribute(a,4,no));
     ek('konum4',pp,true);ek('normal4',nr.slice(0,m*4),true);ek('renk4',c.slice(0,m*4),true);ek('ton4',t.slice(0,m*4),true);ek('skinIndex',jr.slice(0,m*4),false);ek('skinWeight',w.slice(0,m*4),true);
