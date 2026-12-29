@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Kurt Dansı</title><link rel="stylesheet" href="oyun.css">
+<title>Kurt Dansı</title><link rel="stylesheet" href="oyun.css?v=2">
 <script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/addons/"}}</script></head>
 <body data-hal="yukle">
 <div id="sahne"></div>
@@ -11,7 +11,7 @@
   <button id="ulu" type="button"><i></i><span>Uluma</span><kbd>Boşluk</kbd></button>
   <div id="ilerle"><i></i></div>
 </div>
-<figure id="calar"><div id="yt"></div><figcaption>Müzik: Türkçe Ezgiler, YouTube</figcaption></figure>
+<figure id="calar"><figcaption><a href="https://www.youtube.com/watch?v=YAuNBJ3XAgE" target="_blank" rel="noopener">Müzik: Türkçe Ezgiler, YouTube</a><span>Müzik başlamadıysa videoya dokun</span></figcaption><div id="ytk" inert><div id="yt"></div></div></figure>
 <main id="menu">
   <h1>Kurt<br>Dansı</h1>
   <p class="giris">Vuruşu tuttur, kurt dans etsin. Her doğru adımda sürüden biri katılır. Şarkı bitmeden kırkını topla.</p>
@@ -28,5 +28,5 @@
 <section id="durak" class="kutu" hidden><h2>Durakladı</h2><button id="devam" type="button" class="ana">Devam et</button><button id="bastan" type="button" class="yazi">Baştan başla</button><button id="cik" type="button" class="yazi">Menüye dön</button></section>
 <section id="sonuc" class="kutu" hidden><h2 id="unvan"></h2><p id="sozu"></p><dl id="dokum"></dl><p id="kayma"></p><button id="tekrar" type="button" class="ana">Yeniden oyna</button><button id="menuye" type="button" class="yazi">Menüye dön</button></section>
 <div id="yukleme"><b>Kurt uyanıyor</b><i><u></u></i><p></p></div>
-<script type="module" src="js/oyun.js"></script>
+<script type="module" src="js/oyun.js?v=2"></script>
 </body></html>

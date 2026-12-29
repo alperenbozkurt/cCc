@@ -101,6 +101,11 @@ let sonZ=0; const birakUz=n=>{n.bitti=1;o.puan+=200*carpan();o.ulu=Math.min(1,o.
 const kurkSay=n=>anaG.userData.kurk.geometry.setDrawRange(0,n*15);
 function kaliteUygula(){const h=ayar.kalite==='hafif';S.oranAyar(h?.8:Math.min(devicePixelRatio,ayar.kalite==='yuksek'?2:1.5));kurkSay(h?26000:65000);S.blm.enabled=!h;S.on.castShadow=true}
 
+// --- gizli oynatıcı: şarkı 3 sn ilerlemezse videoyu göster
+let durgun=0,sonYt=-1;
+setInterval(()=>{const c=$('#calar'),h=muzik?.p?.getCurrentTime?.()??0,bekliyor=(mod==='oyna'||mod==='izle')&&$('#durak').hidden;
+  durgun=bekliyor&&!(muzik.caliyor&&h!==sonYt)?durgun+.5:0;sonYt=h; const g=durgun>=3;c.classList.toggle('goster',g);$('#ytk').inert=!g},500);
+
 // --- girdi
 const TUS={ArrowLeft:0,ArrowDown:1,ArrowUp:2,ArrowRight:3,KeyD:0,KeyF:1,KeyJ:2,KeyK:3};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;const y=TUS[e.code];if(mod==='oyna'&&$('#durak').hidden){if(y!=null){e.preventDefault();if(!e.repeat)vur(y);return}if(e.code==='Space'){e.preventDefault();if(!e.repeat)uluma();return}}
